@@ -1,6 +1,9 @@
 # 집 PC(Windows) 작업 스케줄러가 부르는 스크립트. run.sh 와 같은 일을 한다.
 # 수집 후 data/ 가 바뀌었으면 GitHub 에 올린다. git push 는 이 PC 의 gh 로그인을 쓴다.
 $ErrorActionPreference = 'Continue'
+# python 은 UTF-8 로 출력한다. 이걸 안 맞추면 로그의 한글이 CP949 로 읽혀 깨진다.
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$OutputEncoding = [System.Text.Encoding]::UTF8
 Set-Location $PSScriptRoot
 New-Item -ItemType Directory -Force logs | Out-Null
 $log = Join-Path $PSScriptRoot ("logs\{0:yyyy-MM}.log" -f (Get-Date))
