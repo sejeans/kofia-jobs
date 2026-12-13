@@ -2,10 +2,18 @@
 
 금융투자협회 채용게시판(`www.kofia.or.kr/brd/m_96`)에서 제목에 "신입" 또는 "인턴"이 들어간 공고를 매일 모아 `data/kofia_jobs.json`에 저장한다.
 
-KOFIA는 해외 IP 접속을 막는다. 2026-12-13에 확인한 결과, GitHub Actions(미국 Azure)와 Claude 클라우드에서는 접속이 안 되고 국내 PC에서는 된다. 그래서 수집은 국내 리전 VM에서 cron으로 돌린다. 적합도 판단과 노션 입력은 Claude의 매일 아침 작업이 이 JSON을 읽어서 한다.
+KOFIA는 해외 IP 접속을 막는다. 2026-12-13에 확인한 결과, GitHub Actions(미국 Azure)와 Claude 클라우드에서는 접속이 안 되고 국내 PC에서는 된다. 그래서 수집은 국내 IP에서 돌린다. 지금은 집 PC의 작업 스케줄러로 돌리고(Oracle 가입 화면에 한국 리전이 없었음), 나중에 국내 VM을 구하면 아래 "VM 설치 순서"로 옮긴다. 적합도 판단과 노션 입력은 Claude의 매일 아침 작업이 이 JSON을 읽어서 한다.
+
+## 집 PC(Windows)에서 돌리기 (현재 방식)
+
+- 위치: `C:\Users\kingm\kofia-jobs`, 실행 파일: `run_windows.ps1`
+- 작업 스케줄러 작업 이름: `kofia-jobs` (매일 06:30·18:30, 로그온 2분 뒤. 놓친 실행은 PC를 켜면 바로 실행)
+- 로그: `logs\YYYY-MM.log`
+- 수동 실행: `Start-ScheduledTask kofia-jobs`
+- VM으로 옮기면: `Unregister-ScheduledTask kofia-jobs`
 
 ```
-[Oracle VM, 춘천/서울] cron 06:30·18:30
+[집 PC 또는 국내 VM] 06:30·18:30
   → crawl.py → data/kofia_jobs.json → git push
 [Claude 아침 작업]
   → raw.githubusercontent.com/sejeans/kofia-jobs/main/data/kofia_jobs.json 읽기
